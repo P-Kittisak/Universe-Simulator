@@ -1,5 +1,6 @@
 import type { BodyData, NewBody, SimSettings } from '@/types/body'
 import { call, live, send } from '@/simulation/core/client'
+import { cue, ray } from '@/audio/sound'
 import { F, type Seen } from '@/types/protocol'
 import { libraryItem } from '@/objects/presets/library'
 import { notify, useEditor, useSelection, useSimulation } from '@/state/stores'
@@ -31,7 +32,7 @@ export async function addBody(body: NewBody, cloudOf?: string, seen?: Seen): Pro
   return id
 }
 export async function removeBody(id: number) {
-  const name = live.meta.get(id)?.name; if (!name) return; let kept: { body: BodyData | null; seen?: Seen } | null = null
+  const name = live.meta.get(id)?.name; if (!name) return; let kept: { body: BodyData | null; seen?: Seen } | null = null; cue('remove')
   if (useSelection.getState().id === id) useSelection.getState().select(null)
   await execute({ label: name, at: performance.now(), run: async () => { kept = await call<{ body: BodyData | null; seen?: Seen }>({ type: 'remove', id }) }, undo: async () => { if (kept?.body) await call({ type: 'restore', body: kept.body, seen: kept.seen }) } })
 }
@@ -57,4 +58,4 @@ export async function changeSettings(patch: Partial<SimSettings>) {
 }
 /** Actions that cannot be undone step by step; the timeline history brings the earlier state back. */
 export const act = (type: 'explode' | 'supernova' | 'ringParticles', id: number) => send({ type, id })
-export const heatBody = (id: number, amount: number) => send({ type: 'heat', id, amount })
+export const heatBody = (id: number, amount: number) => { ray(amount > 0 ? 1 : -1); send({ type: 'heat', id, amount }) }

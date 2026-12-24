@@ -3,16 +3,19 @@ import { libraryItem } from '@/objects/presets/library'
 import { extras } from '@/rendering/objects/Bodies'
 import { guides } from '@/rendering/objects/Lines'
 import { view } from '@/rendering/view'
+import { cue } from '@/audio/sound'
 import { circularVelocity } from '@/simulation/orbital/orbits'
 import { useEditor, useSelection, useSimulation, notify } from '@/state/stores'
 import type { NewBody } from '@/types/body'
 import { F, type Prediction } from '@/types/protocol'
 import { G } from '@/utils/constants'
-import { add, len, mul, norm, sub, type Vec3 } from '@/utils/vec'
+import { add, clamp, len, mul, norm, sub, type Vec3 } from '@/utils/vec'
 import { addBody, patchBody, seenNow } from './commands'
 import { dominant, focusPoint, pick, pointAt } from './pick'
 
 const GHOST = -1
+/** Large bodies sound deeper: 1 m .. 1e10 m. */
+const bodySize = (b: NewBody) => clamp(Math.log10(b.radius) / 10, 0, 1)
 let cursor: [number, number] | null = null, at: Vec3 | null = null, press: { x: number; y: number; at: Vec3 } | null = null, aim: Vec3 | null = null, asked = 0, serial = 0
 
 export function startPlacing(itemId: string) { const i = libraryItem(itemId); if (!i) return; stopPlacing(); useEditor.setState({ place: { itemId, body: i.make() }, tool: 'select' }) }
@@ -48,14 +51,14 @@ export async function up() {
   if (!press && cursor) hover(...cursor) // the view may have moved on since the pointer last did
   const { place, mode } = useEditor.getState(); if (!place || !at) return; const p = at, body = structuredClone(place.body); body.pos = p; body.vel = velocityAt(p, body); press = null; aim = null; guides.delete('aim')
   const par = dominant(p), seen = seenNow(par); if (mode === 'binary') { if (par < 0) { notify('notice.noTarget', {}, 'warn'); return } const M = live.get(par, F.mass) + body.mass, rel = sub(p, live.pos(par)), v = circularVelocity(rel, mu(par, body.mass)); await patchBody(par, { vel: add(live.vel(par), mul(v, -body.mass / M)) }, 'binary') }
-  serial++; live.prediction = null; const id = await addBody(body, place.itemId || undefined, seen); useSelection.getState().select(id)
+  serial++; live.prediction = null; cue(mode === 'launch' ? 'launch' : 'place', bodySize(body)); const id = await addBody(body, place.itemId || undefined, seen); useSelection.getState().select(id)
   const next = place.itemId ? libraryItem(place.itemId)!.make() : structuredClone(place.body); if (useEditor.getState().place) useEditor.setState({ place: { itemId: place.itemId, body: next } })
 }
 /** Meteor gun: right on a body, launch mode without dragging shoots from the camera. */
 export async function shoot(x: number, y: number): Promise<boolean> {
   const { place, launchSpeed } = useEditor.getState(), id = pick(x, y, 4); if (!place || id === null || place.body.radius > live.get(id, F.radius)) return false
   const R = live.get(id, F.radius), c = live.pos(id), hit = pointAt(x, y, c), d = norm(sub(hit, view.cam)), oc = sub(view.cam, c), b = oc[0] * d[0] + oc[1] * d[1] + oc[2] * d[2], h = b * b - (len(oc) ** 2 - R * R); if (h < 0) return false
-  const s = add(view.cam, mul(d, -b - Math.sqrt(h))), start = add(s, mul(d, -Math.min(-b - Math.sqrt(h), Math.max(R * 1.5, launchSpeed * 30, place.body.radius * 6)) * 0.85)), body = structuredClone(place.body); body.pos = start; body.vel = add(live.vel(id), mul(d, launchSpeed)); press = null; aim = null; serial++; live.prediction = null
+  const s = add(view.cam, mul(d, -b - Math.sqrt(h))), start = add(s, mul(d, -Math.min(-b - Math.sqrt(h), Math.max(R * 1.5, launchSpeed * 30, place.body.radius * 6)) * 0.85)), body = structuredClone(place.body); body.pos = start; body.vel = add(live.vel(id), mul(d, launchSpeed)); press = null; aim = null; serial++; live.prediction = null; cue('launch', bodySize(body))
   await addBody(body, place.itemId || undefined, seenNow(id)); if (place.itemId) useEditor.setState({ place: { itemId: place.itemId, body: libraryItem(place.itemId)!.make() } }); return true
 }
 export const aiming = () => aim !== null

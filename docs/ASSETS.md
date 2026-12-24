@@ -17,3 +17,5 @@ All other graphics (stars' surfaces, unnamed planets, atmospheres, rings of new 
 Changes made to the pictures: resized and converted to WebP. Areas of moons that no spacecraft has photographed are filled with the mirrored opposite hemisphere, and grey mosaics are tinted to the known average colour. Those parts are decoration, not data.
 
 Rebuild from the sources (about 200 MB): `bash scripts/fetch-assets.sh`, then `node scripts/build-assets.mjs`. `--check` only tests whether every source is still online.
+
+Sounds: none are downloaded. All are synthesised at run time by `src/audio/synth.ts`.

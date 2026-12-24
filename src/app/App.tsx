@@ -26,6 +26,7 @@ import { startRecorder } from '@/services/recorder'
 import { importFile, openFirst, startAutosave } from '@/services/saves'
 import { useEditor, useSelection, useSettings, useSimulation } from '@/state/stores'
 import { onKey, openDialog } from './actions'
+import { startSound } from '@/audio/sound'
 import { exposeHandle } from './handle'
 import { startSession } from './session'
 
@@ -42,7 +43,7 @@ export function App() {
 }
 function Simulator() {
   const o = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), compact = useCompact(), { hidden, left, dialog, sheet } = useEditor(), sel = useSelection(s => s.id !== null), [tools, setTools] = useState(false), { t } = useT()
-  useEffect(() => { exposeHandle(); overlay.mount(o.current!); startSession(); const off = [attachPointer(stage.current!), startAutosave(), startRecorder()]; addEventListener('keydown', onKey); void openFirst(); return () => { off.forEach(f => f()); removeEventListener('keydown', onKey) } }, [])
+  useEffect(() => { exposeHandle(); overlay.mount(o.current!); startSession(); const off = [attachPointer(stage.current!), startAutosave(), startRecorder(), startSound()]; addEventListener('keydown', onKey); void openFirst(); return () => { off.forEach(f => f()); removeEventListener('keydown', onKey) } }, [])
   useEffect(() => { rig.inset = hidden ? { left: 0, right: 0, bottom: 0 } : compact ? { left: 0, right: 0, bottom: left || (sheet && sel) ? innerHeight * 0.5 : 60 } : { left: left && innerWidth > 1100 ? 368 : 48, right: sel && innerWidth > 1100 ? 340 : 0, bottom: 40 } }, [hidden, compact, left, sel, sheet])
   const D = dialog && dialog !== 'chart' ? DIALOGS[dialog] : null, touch = matchMedia('(pointer: coarse)').matches
   return <>

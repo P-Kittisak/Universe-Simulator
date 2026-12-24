@@ -25,6 +25,7 @@ React UI ──> editor/commands (undo) ──> simulation/core/client ──mes
 | `state/` | seven Zustand stores: simulation, objects, selection, camera, timeline, editor, settings | no logic |
 | `storage/`, `services/` | IndexedDB, file format, links; saves, autosave, pictures, recorder | the only code that touches IndexedDB |
 | `objects/` | library, solar system, 34 scenarios, classification | plain data and builders |
+| `audio/` | `hear.ts` decides what is heard of an event, `synth.ts` holds the recipes, `ambience.ts` the continuous sounds, `sound.ts` connects them to events, settings and tools, `probe.ts` renders sounds for the tests | everything is generated with Web Audio, no files; starts at the first touch or key, sleeps while muted or hidden |
 | `components/`, `app/`, `hooks/` | user interface, start-up, actions, shortcuts | no physics |
 | `localization/` | Thai and English | every visible text; a test finds untranslated strings |
 

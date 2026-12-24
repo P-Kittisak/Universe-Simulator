@@ -95,3 +95,7 @@ Schwarzschild radius, capture at the horizon, tidal disruption and an accretion 
 ## Galaxies (illustration)
 
 Two softened masses with tracer stars on circular orbits, and a drag term that stands in for dynamical friction, so that galaxies merge. No gas, no star formation, no live dark matter halo.
+
+## Sound (illustration)
+
+Space carries no sound. What you hear is an artistic layer driven by real values: loudness follows the apparent size, depth of tone follows the energy. Two sounds borrow from physics: merging black holes play the inspiral chirp, whose frequency grows as (time left)^(−3/8), and the hum of a star is higher the denser it is, as real stellar oscillations are.

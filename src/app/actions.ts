@@ -1,6 +1,7 @@
 import { circularise, duplicateBody, patchBody, removeBody, act, heatBody, undo, redo } from '@/editor/commands'
 import { startPlacing, stopPlacing } from '@/editor/place'
 import { clearParticles } from '@/editor/pointer'
+import { cue } from '@/audio/sound'
 import { rig } from '@/rendering/cameras/rig'
 import { send, live } from '@/simulation/core/client'
 import { TOOLS, notify, useEditor, useSelection, useSettings, useSimulation, useTimeline, type DialogName, type LeftPanel, type Tool } from '@/state/stores'
@@ -18,7 +19,8 @@ import { openScenario, originState, resetSimulation } from './session'
 export const SPEEDS = [1, 10, 60, 600, 3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 5 * 86400, 10 * 86400, 30 * 86400, 90 * 86400, 180 * 86400, 31557600, 5 * 31557600, 20 * 31557600, 100 * 31557600, 1e3 * 31557600, 1e4 * 31557600, 1e5 * 31557600, 1e6 * 31557600, 1e7 * 31557600, 1e8 * 31557600]
 export const setSpeed = (v: number) => useTimeline.setState({ speed: v })
 export function bumpSpeed(dir: 1 | -1) { const s = useTimeline.getState().speed, a = Math.abs(s), g = Math.sign(s) || 1; const n = dir > 0 ? SPEEDS.find(x => x > a * 1.01) : [...SPEEDS].reverse().find(x => x < a * 0.99); if (n) setSpeed(g * n) }
-export const togglePlay = () => useTimeline.setState(s => ({ playing: !s.playing }))
+export const togglePlay = () => { useTimeline.setState(s => ({ playing: !s.playing })); cue(useTimeline.getState().playing ? 'play' : 'pause') }
+export const toggleSound = () => useSettings.getState().set({ sound: !useSettings.getState().sound })
 export const reverse = () => useTimeline.setState(s => ({ speed: -s.speed, playing: true }))
 export function step(dir: 1 | -1 = 1) { useTimeline.setState({ playing: false }); send({ type: 'step', dt: (dir * Math.abs(useTimeline.getState().speed)) / 10 }) }
 export const jump = (t: number) => { useTimeline.setState({ playing: false }); send({ type: 'rewindTo', t }) }
@@ -55,7 +57,7 @@ export function onKey(e: KeyboardEvent) {
   else if (k === ' ') { if (el.closest('button')) done = false; else togglePlay() } else if (k === '.' || k === 'arrowright') step(1); else if (k === ',' || k === 'arrowleft') step(-1); else if (k === '+' || k === '=' || k === ']') bumpSpeed(1); else if (k === '-' || k === '[') bumpSpeed(-1); else if (k === 'b') reverse()
   else if (k === 'f') focusSelected(); else if (k === 'delete' || k === 'backspace') deleteSelected(); else if (k === 'escape') { if (ed.hidden) useEditor.setState({ hidden: false }); else if (ed.menu) useEditor.setState({ menu: null }); else if (ed.place) stopPlacing(); else if (ed.tool !== 'select') setTool('select'); else useSelection.getState().select(null) }
   else if (k === 'h') useEditor.setState({ hidden: !ed.hidden }); else if (k === 'l') openPanel('library'); else if (k === 'o') openPanel('explorer'); else if (k === 'p') openPanel('scenarios'); else if (k === 't') { const s = useSettings.getState(); s.set({ trails: s.trails === 'off' ? 'relative' : 'off' }) } else if (k === 'r') useSettings.getState().set({ orbits: !useSettings.getState().orbits }); else if (k === 'n') useSettings.getState().set({ labels: !useSettings.getState().labels }); else if (k === 'g') useSettings.getState().set({ grid: !useSettings.getState().grid })
-  else if (k === '?') openDialog('help'); else if (/^[1-8]$/.test(k)) setTool(TOOLS[+k - 1]); else done = false
+  else if (k === 'm') toggleSound(); else if (k === '?') openDialog('help'); else if (/^[1-8]$/.test(k)) setTool(TOOLS[+k - 1]); else done = false
   if (done) e.preventDefault()
 }
 export const simName = () => useSimulation.getState().name
