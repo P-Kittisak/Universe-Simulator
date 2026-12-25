@@ -13,6 +13,7 @@ import { newClimate } from '@/simulation/climate/climate'
 import { M_SUN } from '@/utils/constants'
 import { mul, add, sub } from '@/utils/vec'
 import { save, savePicture, exportFile, pickFile } from '@/services/saves'
+import { watchIntro } from '@/services/intro'
 import { openScenario, originState, resetSimulation } from './session'
 
 /** Simulated seconds per real second offered as steps. */
@@ -47,7 +48,7 @@ export function changeKind(id: number, kind: Kind) {
 export const stopMotion = (id: number) => { const p = live.get(id, F.parent); void patchBody(id, { vel: live.has(p) ? live.vel(p) : [0, 0, 0] }, 'stop') }
 export const turnAround = (id: number) => { const p = live.get(id, F.parent), b = live.has(p) ? live.vel(p) : ([0, 0, 0] as [number, number, number]); void patchBody(id, { vel: add(b, mul(sub(live.vel(id), b), -1)) }, 'turn') }
 
-export { undo, redo, circularise, act, heatBody, removeBody, duplicateBody, startPlacing, stopPlacing, clearParticles, save, savePicture, exportFile, pickFile, openScenario, resetSimulation }
+export { watchIntro, undo, redo, circularise, act, heatBody, removeBody, duplicateBody, startPlacing, stopPlacing, clearParticles, save, savePicture, exportFile, pickFile, openScenario, resetSimulation }
 
 export function onKey(e: KeyboardEvent) {
   const el = e.target as HTMLElement; if (el.closest('input:not([type=range], [type=checkbox]), select, textarea, [contenteditable]') || (el.matches('[type=range]') && /^(Arrow|Page|Home|End)/.test(e.key)) || (el.matches('[type=checkbox]') && e.key === ' ')) return; const c = e.ctrlKey || e.metaKey, ed = useEditor.getState(), k = e.key.toLowerCase(); let done = true

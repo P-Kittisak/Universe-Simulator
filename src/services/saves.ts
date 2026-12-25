@@ -3,7 +3,7 @@ import { originState, openScenario, openState, snapshot } from '@/app/session'
 import { capture } from './capture'
 import { AUTO, getSave, listSaves, putSave } from '@/storage/db'
 import { exportText, fromLink, importText, toLink } from '@/storage/serialize'
-import { notify, useSettings, useSimulation, useTimeline } from '@/state/stores'
+import { notify, useIntro, useSettings, useSimulation, useTimeline } from '@/state/stores'
 
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -24,7 +24,7 @@ export async function loadSave(id: string, quiet = false): Promise<boolean> {
 
 let busy = false
 export async function autosave() {
-  if (busy || !useSettings.getState().autosave || !useSimulation.getState().ready) return; busy = true
+  if (busy || useIntro.getState().open || !useSettings.getState().autosave || !useSimulation.getState().ready) return; busy = true
   try { const s = await snapshot(), sim = useSimulation.getState(), now = Date.now(); await putSave({ id: AUTO, name: s.name, created: now, updated: now, objects: s.bodies.length, time: s.time, epoch: s.epoch, thumb: document.hidden ? null : await capture(320, 180), scenarioId: sim.scenarioId }, s, originState()) } catch (e) { console.warn('autosave', e) } finally { busy = false }
 }
 export function startAutosave() {

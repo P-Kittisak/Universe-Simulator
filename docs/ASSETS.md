@@ -19,3 +19,5 @@ Changes made to the pictures: resized and converted to WebP. Areas of moons that
 Rebuild from the sources (about 200 MB): `bash scripts/fetch-assets.sh`, then `node scripts/build-assets.mjs`. `--check` only tests whether every source is still online.
 
 Sounds: none are downloaded. All are synthesised at run time by `src/audio/synth.ts`.
+
+Opening film (`public/intro/*.mp4`, 60 s, H.264 and AAC): recorded frame by frame from this program; the music is synthesised, the impacts are the program's own sounds. For the Saturn shot the Sun stands where it will be around 2032, because in 2026 it lights the rings edge-on.

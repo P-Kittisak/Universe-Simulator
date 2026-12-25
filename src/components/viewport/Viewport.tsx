@@ -2,7 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useState } from 'react'
 import type { PerspectiveCamera } from 'three'
 import { live, requestFrame } from '@/simulation/core/client'
-import { useSettings, useSimulation, useTimeline } from '@/state/stores'
+import { useIntro, useSettings, useSimulation, useTimeline } from '@/state/stores'
 import { rig } from '@/rendering/cameras/rig'
 import { Compositor } from '@/rendering/effects/Compositor'
 import { Effects } from '@/rendering/effects/Effects'
@@ -39,6 +39,6 @@ function Universe() {
 export const particles = { count: 0 }
 
 export function Viewport() {
-  const quality = useSettings(s => s.quality), scale = { low: 1, medium: 1.25, high: 2, ultra: 2 }[quality]
-  return <Canvas className="canvas" flat dpr={Math.min(window.devicePixelRatio, scale)} gl={{ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); useSettings.setState({ quality: 'low' }) }) }}><Universe /></Canvas>
+  const quality = useSettings(s => s.quality), film = useIntro(s => s.open), rest = useSimulation(s => s.ready) && film, scale = { low: 1, medium: 1.25, high: 2, ultra: 2 }[quality]
+  return <Canvas className="canvas" flat frameloop={rest ? 'never' : 'always'} dpr={Math.min(window.devicePixelRatio, scale)} gl={{ antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); useSettings.setState({ quality: 'low' }) }) }}><Universe /></Canvas>
 }

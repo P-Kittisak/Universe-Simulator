@@ -24,8 +24,9 @@ import { useT } from '@/localization'
 import { rig } from '@/rendering/cameras/rig'
 import { startRecorder } from '@/services/recorder'
 import { importFile, openFirst, startAutosave } from '@/services/saves'
-import { useEditor, useSelection, useSettings, useSimulation } from '@/state/stores'
+import { useEditor, useSelection, useIntro, useSettings, useSimulation } from '@/state/stores'
 import { onKey, openDialog } from './actions'
+import { Intro } from '@/components/Intro'
 import { startSound } from '@/audio/sound'
 import { exposeHandle } from './handle'
 import { startSession } from './session'
@@ -60,7 +61,8 @@ function Simulator() {
       {D && <D close={() => openDialog(null)} />}
     </div>}
     {hidden && <button type="button" className="unhide" onClick={() => useEditor.setState({ hidden: false })}>{t('view.show')}</button>}
-    <Loading />
+    <Loading /><IntroGate />
   </>
 }
+const IntroGate = () => (useIntro(s => s.open) ? <Intro /> : null)
 const StatsGate = () => (useSettings(s => s.stats) ? <Stats /> : null)

@@ -4,7 +4,7 @@ const [out, ...jobs] = process.argv.slice(2), url = process.env.URL ?? 'http://1
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: W, height: H }, isMobile: false }), seen = new Set()
 page.on('console', m => { const t = m.text(); if ((m.type() === 'error' || m.type() === 'warning') && !seen.has(t)) { seen.add(t); console.log(`[${m.type()}]`, t.slice(0, 1800)) } }); page.on('pageerror', e => console.log('[pageerror]', e.message))
-const t0 = Date.now(); await page.goto(url); await page.waitForFunction(() => globalThis.universe?.view.ready, null, { timeout: 60000 }); console.log('ready', Date.now() - t0, 'ms')
+const t0 = Date.now(); await page.addInitScript(() => localStorage.setItem('universe-simulator.intro', '1')); await page.goto(url); await page.waitForFunction(() => globalThis.universe?.view.ready, null, { timeout: 60000 }); console.log('ready', Date.now() - t0, 'ms')
 await page.waitForTimeout(+(process.env.WAIT ?? 2500))
 if (process.env.PRE) await page.evaluate(process.env.PRE)
 for (const j of jobs) {

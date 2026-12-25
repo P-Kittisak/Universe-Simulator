@@ -39,6 +39,10 @@ const stored = (): Partial<Settings> => { try { return JSON.parse(localStorage.g
 export const useSettings = create<Settings & { set: (p: Partial<Settings>) => void }>(set => ({ ...defaults, ...stored(), set: p => set(p) }))
 useSettings.subscribe(({ set: _set, ...s }) => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* private mode: settings last for this visit */ } })
 
+export const INTRO_KEY = 'universe-simulator.intro'
+/** The film shown on the first visit. While it is open the picture and the sound of the simulation rest. */
+export const useIntro = create<{ open: boolean; byHand: boolean }>(() => ({ open: (() => { try { return localStorage.getItem(INTRO_KEY) === null } catch { return false } })(), byHand: false }))
+
 let notice = 0
 export function notify(key: string, vars: Record<string, string | number> = {}, tone: 'info' | 'warn' | 'event' = 'info', focus?: number) {
   const id = ++notice; useEditor.setState(s => ({ notices: [...s.notices.slice(-3), { id, key, vars, tone, focus }] }))

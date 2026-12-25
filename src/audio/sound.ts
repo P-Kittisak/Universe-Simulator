@@ -1,6 +1,6 @@
 import { live, listeners } from '@/simulation/core/client'
 import { project, view } from '@/rendering/view'
-import { useEditor, useSelection, useSettings, useSimulation, useTimeline } from '@/state/stores'
+import { useEditor, useIntro, useSelection, useSettings, useSimulation, useTimeline } from '@/state/stores'
 import { F, type SimEvent } from '@/types/protocol'
 import { len, sub, type Vec3 } from '@/utils/vec'
 import { createAmbience, SILENCE, type Ambience, type Scene } from './ambience'
@@ -18,7 +18,7 @@ const GAP: Partial<Record<SoundName, number>> = { crater: 0.09, merge: 0.35, bre
 export const heard: SoundName[] = []
 
 const curve = (v: number) => v * v
-function levels() { if (!engine) return; const s = useSettings.getState(), t = engine.ctx.currentTime; engine.effects.gain.setTargetAtTime(curve(s.volume), t, 0.03); engine.air.gain.setTargetAtTime(curve(s.ambience), t, 0.08); engine.main.gain.setTargetAtTime(s.sound ? 1 : 0, t, 0.05) }
+function levels() { if (!engine) return; const s = useSettings.getState(), t = engine.ctx.currentTime; engine.effects.gain.setTargetAtTime(curve(s.volume), t, 0.03); engine.air.gain.setTargetAtTime(curve(s.ambience), t, 0.08); engine.main.gain.setTargetAtTime(s.sound && !useIntro.getState().open ? 1 : 0, t, 0.05) }
 
 /** Browsers allow sound only after the first touch, click or key press. iOS also stops it after a call and wants another touch. */
 function wake() {
@@ -76,6 +76,7 @@ export function startSound(): () => void {
   const click = (e: Event) => { wake(); if ((e.target as Element | null)?.closest?.('button, summary, [role=switch], select')) setTimeout(() => { if (performance.now() - acted > 120) start({ name: 'click', gain: 0.6, size: 0, pan: 0 }) }, 30) }
   let fade = 0, note = 0; gestures.forEach(g => addEventListener(g, wake, { capture: true, passive: true })); document.addEventListener('click', click); document.addEventListener('visibilitychange', visible); listeners.events.add(onEvents)
   const off = [
+    useIntro.subscribe(levels),
     useSettings.subscribe((s, o) => { if (s.sound !== o.sound) { clearTimeout(fade); if (s.sound) wake(); else fade = window.setTimeout(sleep, 400) } if (s.sound !== o.sound || s.volume !== o.volume || s.ambience !== o.ambience) levels() }),
     useSelection.subscribe((s, o) => { if (s.id !== o.id && s.id !== null && performance.now() - acted > 250) cue('select', 0, 0.6) }),
     useEditor.subscribe((s, o) => { if (s.notices === o.notices) return; const n = s.notices.at(-1); if (!n || n.id <= note) return; note = n.id; if (n.key === 'notice.saved' || n.key === 'notice.exported') cue('saved'); else if (n.key === 'notice.photo') cue('photo'); else if (n.key === 'notice.undo' || n.key === 'notice.redo') cue('undo'); else if (n.tone === 'warn') cue('warn') }),

@@ -46,3 +46,5 @@ React UI ──> editor/commands (undo) ──> simulation/core/client ──mes
 **Backend.** None. It was optional; sharing works through links and files.
 
 `window.universe` exposes the live state, stores and commands. The browser tests and measuring scripts use it; the app itself does not.
+
+**Opening film.** `components/Intro.tsx` shows it while `useIntro.open` is true: at first when `universe-simulator.intro` is missing from localStorage, later from the menu. Meanwhile the canvas loop, autosave and sound rest, and keys go to the film. Tests and scripts set that key to skip it.

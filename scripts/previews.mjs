@@ -9,7 +9,7 @@ mkdirSync(dir, { recursive: true })
 const SPECIAL = JSON.parse(process.env.SPECIAL ?? 'null') ?? (await import('./previews.config.mjs')).default
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const at = Date.now(), page = await browser.newPage({ viewport: thumbs ? { width: 420, height: 420 } : { width: 960, height: 540 }, deviceScaleFactor: 1 }); page.on('pageerror', e => console.log('[pageerror]', e.message))
-await page.addInitScript(() => localStorage.setItem('universe-simulator.settings', JSON.stringify({ lang: 'en', labels: false, autosave: false, autoQuality: false, quality: 'ultra' })))
+await page.addInitScript(() => localStorage.setItem('universe-simulator.intro', '1') ?? localStorage.setItem('universe-simulator.settings', JSON.stringify({ lang: 'en', labels: false, autosave: false, autoQuality: false, quality: 'ultra' })))
 await page.goto(process.env.URL ?? 'http://127.0.0.1:4111/'); await page.waitForFunction(() => globalThis.universe?.view.ready, null, { timeout: 60000 })
 await page.addStyleTag({ content: '.unhide, .loading, .overlay { display: none !important }' }); await page.evaluate(() => universe.stores.useEditor.setState({ hidden: true }))
 const ids = (await page.evaluate(t => (t ? universe.library() : universe.scenarios()), thumbs)).filter(i => (only.length ? only.includes(i) : true)).filter((_, i) => i % of === k - 1)

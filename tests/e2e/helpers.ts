@@ -4,7 +4,7 @@ declare const universe: any
 /** Opens the app in English and collects everything that goes wrong on the page. */
 export async function open(page: Page, query = '', settings: object = {}) {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
-  await page.addInitScript(s => { if (!localStorage.getItem('universe-simulator.settings')) localStorage.setItem('universe-simulator.settings', s) }, JSON.stringify({ lang: 'en', autoQuality: false, ...settings }))
+  await page.addInitScript(s => { localStorage.setItem('universe-simulator.intro', '1'); if (!localStorage.getItem('universe-simulator.settings')) localStorage.setItem('universe-simulator.settings', s) }, JSON.stringify({ lang: 'en', autoQuality: false, ...settings }))
   await page.goto('/' + query); await ready(page); return errors
 }
 export async function ready(page: Page) { await page.waitForFunction(() => (globalThis as any).universe?.view.ready && !document.querySelector('.loading'), null, { timeout: 45_000 }) }
