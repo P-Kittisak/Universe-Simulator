@@ -32,13 +32,15 @@ const say = (e: SimEvent) => {
 }
 
 /** Copies the fast worker state into the stores ten times a second. Panels read only the stores. */
+let missing = 0
 function refresh() {
   if (live.epochId < 0) return
   const bodies = new Map(), parents = new Map<number, number>(), order: number[] = []
   for (const id of live.row.keys()) { const b = live.body(id); if (!b) continue; bodies.set(id, b); order.push(id); parents.set(id, live.get(id, F.parent)) }
-  useObjects.setState(s => ({ bodies, parents, order: s.order.length === order.length && s.order.every((x, i) => x === order[i]) ? s.order : order, tick: s.tick + 1 }))
+  const before = useObjects.getState().bodies; useObjects.setState(s => ({ bodies, parents, order: s.order.length === order.length && s.order.every((x, i) => x === order[i]) ? s.order : order, tick: s.tick + 1 }))
   useTimeline.setState({ clock: live.clock }); useSimulation.setState({ stats: live.stats })
-  const sel = useSelection.getState(); if (sel.id !== null && !live.has(sel.id)) sel.select(null)
+  // A body that was just added is selected a moment before its first packet arrives; only one that was there, or never comes, is let go.
+  const sel = useSelection.getState(); if (sel.id === null || live.has(sel.id)) missing = 0; else if (before.has(sel.id) || ++missing > 20) { missing = 0; sel.select(null) }
 }
 
 let started = false

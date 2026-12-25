@@ -50,3 +50,11 @@ test('continues after a refresh and opens a shared link', async ({ page, context
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }); await page.waitForTimeout(700); await page.goto('/'); await ready(page); expect(await page.evaluate(() => universe.stores.useSimulation.getState().scenarioId)).toBe('binary')
   const other = await context.newPage(); await other.goto(link); await ready(other); expect(await other.evaluate(() => [...universe.live.meta.values()].map((b: any) => b.name))).toContain('Star A'); clean(errors)
 })
+test('a new object stays selected, one that is gone does not', async ({ page }) => {
+  // On a slow device the first packet with a new body comes late: requests for packets wait here until `late` is over.
+  await page.addInitScript(() => { const w = window as any, post = Worker.prototype.postMessage as any; w.held = []; Worker.prototype.postMessage = function (this: Worker, ...a: any[]) { if (w.late && a[0]?.type === 'frame') w.held.push(() => post.apply(this, a)); else post.apply(this, a) } as any })
+  const errors = await open(page, '?scenario=innerPlanets'); const r = await page.evaluate(async () => {
+    const u = universe, s = u.stores.useSelection, wait = (ms: number) => new Promise(r => setTimeout(r, ms)), m = u.libraryItem('mars').make(); m.pos = [3e11, 1e11, 0]; m.vel = [0, 1e4, 0]
+    const w = window as any; w.late = true; await wait(60); const id = await u.commands.addBody(m); s.getState().select(id); await wait(350); const early = s.getState().id === id && !u.live.has(id); w.late = false; w.held.forEach((f: () => void) => f()); await wait(300); const kept = s.getState().id === id && u.live.has(id); await u.call({ type: 'remove', id }); await wait(500); return { early, kept, gone: s.getState().id === null }
+  }); expect(r).toEqual({ early: true, kept: true, gone: true }); clean(errors)
+})
